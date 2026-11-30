@@ -68,7 +68,10 @@ const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'scroll', 'click'
 const WRITE_THROTTLE_MS = 15 * 1000;
 const CHECK_INTERVAL_MS = 30 * 1000;
 
-export function useAutoLogout(enabled: boolean, onExpire: (reason: 'idle' | 'max-session') => void) {
+export function useAutoLogout(
+  enabled: boolean,
+  onExpire: (reason: 'idle' | 'max-session', detail: { atMount: boolean }) => void
+) {
   // Kept in a ref so re-renders don't tear down the listeners below.
   const onExpireRef = useRef(onExpire);
   onExpireRef.current = onExpire;
@@ -84,6 +87,12 @@ export function useAutoLogout(enabled: boolean, onExpire: (reason: 'idle' | 'max
     // Start the session clock once, and keep it across reloads.
     if (readStamp(SESSION_START_KEY) === null) writeStamp(SESSION_START_KEY, now);
     if (readStamp(LAST_ACTIVITY_KEY) === null) writeStamp(LAST_ACTIVITY_KEY, now);
+
+    // True only for the very first check below. A deadline that had already
+    // passed before this page was opened says nothing about what the user was
+    // doing - they were not here - so the caller can sign them out without
+    // announcing an expiry they never saw happen.
+    let atMount = true;
 
     let lastWrite = 0;
     const markActivity = () => {
@@ -105,12 +114,12 @@ export function useAutoLogout(enabled: boolean, onExpire: (reason: 'idle' | 'max
 
       if (stamp - sessionStart >= SESSION_LIMIT_MS) {
         firedRef.current = true;
-        onExpireRef.current('max-session');
+        onExpireRef.current('max-session', { atMount });
         return;
       }
       if (stamp - lastActivity >= IDLE_LIMIT_MS) {
         firedRef.current = true;
-        onExpireRef.current('idle');
+        onExpireRef.current('idle', { atMount });
       }
     };
 
@@ -130,6 +139,7 @@ export function useAutoLogout(enabled: boolean, onExpire: (reason: 'idle' | 'max
     const timer = window.setInterval(check, CHECK_INTERVAL_MS);
 
     check(); // catch a session that already expired while the tab was closed
+    atMount = false;
 
     return () => {
       ACTIVITY_EVENTS.forEach((event) => window.removeEventListener(event, markActivity));

@@ -275,13 +275,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   // Idle and absolute session limits. Sends the user to the login page with a
   // note about why, rather than dropping them somewhere with no explanation.
-  useAutoLogout(Boolean(user), (reason) => {
+  useAutoLogout(Boolean(user), (reason, { atMount }) => {
     clearAutoLogoutStamps();
     getSupabase()
       .auth.signOut()
       .finally(() => {
         if (typeof window !== 'undefined') {
-          window.location.href = `/login?reason=${reason}`;
+          // atMount means the deadline had already passed before this page was
+          // opened: a stored session left over from a previous visit, found
+          // stale and discarded. Nothing expired in front of the user, so the
+          // notice would be explaining an event they were not present for -
+          // someone returning after a week to sign in was met with "your
+          // session reached its 24-hour limit" before they had typed anything.
+          // Clear the session, show a plain login page, and say nothing.
+          window.location.href = atMount ? '/login' : `/login?reason=${reason}`;
         }
       });
   });
