@@ -577,6 +577,13 @@ export const adminService = {
     if (updates.accountStatus !== undefined) dbUpdates.account_status = updates.accountStatus;
     if (updates.round !== undefined) dbUpdates.round = updates.round;
     if (updates.notes !== undefined) dbUpdates.notes = updates.notes;
+    if (updates.certificateNumber !== undefined) {
+      dbUpdates.certificate_number = String(updates.certificateNumber).trim() || null;
+    }
+    // Only a real date; a half-typed box must not blank the stored one.
+    if (updates.joinDate !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(String(updates.joinDate).trim())) {
+      dbUpdates.join_date = String(updates.joinDate).trim();
+    }
     if (updates.creatorProgramStatus !== undefined) dbUpdates.creator_program_status = updates.creatorProgramStatus;
     // Blank clears the target rather than storing an empty string, so the page
     // has one thing to test for when nothing has been set.
@@ -594,31 +601,54 @@ export const adminService = {
   },
 
   /**
-   * Corrects an investor's invested amount.
+   * Corrects an investor's opening position: the money, the credits, or both.
    *
-   * original_investment and total_investment are not columns worth writing by
-   * hand: recalculate_ownership derives both from stake_transactions on every
-   * ledger change, so a figure typed onto the investor row survives only until
-   * the next transaction touches that investor. The correction therefore goes
-   * to the opening purchase row, which is what those columns are summed from,
-   * and the trigger republishes the totals itself.
+   * original_investment, total_investment and current_stakes_owned are not
+   * columns worth writing by hand. recalculate_ownership derives all three
+   * from stake_transactions on every ledger change, so a figure typed onto the
+   * investor row survives only until the next transaction touches that
+   * investor. The correction therefore goes to the opening purchase row, which
+   * is what those columns are summed from, and the trigger republishes the
+   * totals itself.
+   *
+   * CREDITS ARE A TOTAL, NOT A ROW VALUE. current_stakes_owned is the opening
+   * row plus every later purchase, transfer and adjustment, so an investor
+   * with extra ledger entries would land on the wrong number if the figure
+   * typed in were written straight onto the opening row. What is typed is
+   * treated as the holding the admin wants to see, and the opening row is set
+   * to whatever gets there. If the other entries already exceed it, nothing is
+   * written and the caller is told why, rather than a negative row being
+   * invented to force the total down.
    */
-  async updateInvestorInvestment(
+  async updateInvestorOpeningPosition(
     investorRowId: string,
-    amount: number
+    changes: { amount?: number; credits?: number }
   ): Promise<{ ok: boolean; error?: string }> {
-    if (!Number.isFinite(amount) || amount < 0) {
+    const { amount, credits } = changes;
+    if (amount === undefined && credits === undefined) return { ok: true };
+    if (amount !== undefined && (!Number.isFinite(amount) || amount < 0)) {
       return { ok: false, error: 'Investment amount must be zero or more.' };
     }
-    const gross = Math.round(amount * 100) / 100;
+    if (credits !== undefined && (!Number.isFinite(credits) || credits < 0)) {
+      return { ok: false, error: 'Credits must be zero or more.' };
+    }
+
     const supabase = createClient();
+
+    const { data: investor, error: invError } = await supabase
+      .from('investors')
+      .select('round, join_date, current_stakes_owned')
+      .eq('id', investorRowId)
+      .maybeSingle();
+    if (invError) return { ok: false, error: invError.message };
+    if (!investor) return { ok: false, error: 'No such investor.' };
 
     // The earliest purchase row is the opening position. Ordered the same way
     // the ledger migrations pick it, so the two can never disagree about which
     // row that is.
     const { data: rows, error: findError } = await supabase
       .from('stake_transactions')
-      .select('id, number_of_stakes')
+      .select('id, number_of_stakes, gross_amount')
       .eq('investor_id', investorRowId)
       .eq('transaction_type', 'purchase')
       .order('transaction_date', { ascending: true })
@@ -627,17 +657,42 @@ export const adminService = {
       .limit(1);
     if (findError) return { ok: false, error: findError.message };
 
-    const opening = rows?.[0] as { id: string; number_of_stakes: number } | undefined;
-    const units = Number(opening?.number_of_stakes ?? 0);
+    const opening = rows?.[0] as
+      | { id: string; number_of_stakes: number; gross_amount: number }
+      | undefined;
+    const openingUnits = Number(opening?.number_of_stakes ?? 0);
+    const openingGross = Number(opening?.gross_amount ?? 0);
+
+    let nextUnits = openingUnits;
+    if (credits !== undefined) {
+      const wanted = Math.round(credits);
+      // Everything the investor holds that does not come from the opening row.
+      const elsewhere = Number(investor.current_stakes_owned ?? 0) - openingUnits;
+      nextUnits = wanted - elsewhere;
+      if (nextUnits < 0) {
+        return {
+          ok: false,
+          error:
+            `This investor already holds ${elsewhere.toLocaleString()} credits from other ledger ` +
+            `entries, so the total cannot be set to ${wanted.toLocaleString()}. Adjust those ` +
+            `entries first, or enter ${elsewhere.toLocaleString()} or more.`,
+        };
+      }
+    }
+
+    const nextGross =
+      amount === undefined ? openingGross : Math.round(amount * 100) / 100;
+    // The price the row now represents. No division when there are no credits
+    // to divide by.
+    const nextPrice = nextUnits > 0 ? Math.round((nextGross / nextUnits) * 1e8) / 1e8 : 0;
 
     if (opening) {
       const { error } = await supabase
         .from('stake_transactions')
         .update({
-          gross_amount: gross,
-          // The price the row now represents. No division when there are no
-          // credits to divide by.
-          price_per_stake: units > 0 ? Math.round((gross / units) * 1e8) / 1e8 : 0,
+          gross_amount: nextGross,
+          number_of_stakes: nextUnits,
+          price_per_stake: nextPrice,
         })
         .eq('id', opening.id);
       if (error) return { ok: false, error: error.message };
@@ -645,20 +700,15 @@ export const adminService = {
       // Nothing to correct. An opening row is created rather than writing the
       // investor row, because with no purchase row the trigger pins
       // total_investment to 0 and the correction would not survive.
-      const { data: investor } = await supabase
-        .from('investors')
-        .select('round, join_date')
-        .eq('id', investorRowId)
-        .maybeSingle();
       const { error } = await supabase.from('stake_transactions').insert({
         investor_id: investorRowId,
         transaction_type: 'purchase',
-        number_of_stakes: 0,
-        price_per_stake: 0,
-        gross_amount: gross,
+        number_of_stakes: nextUnits,
+        price_per_stake: nextPrice,
+        gross_amount: nextGross,
         transaction_date: investor?.join_date || new Date().toISOString().split('T')[0],
         round: investor?.round || 'Phase 1',
-        notes: 'Opening amount recorded by an administrator.',
+        notes: 'Opening position recorded by an administrator.',
       });
       if (error) return { ok: false, error: error.message };
     }
@@ -666,10 +716,10 @@ export const adminService = {
     // recalculate_ownership refreshes original_investment only when the
     // purchase rows carry units, so a holding of 0 credits needs it set here -
     // the same gap the 2026-11-20 restatement had to work around.
-    if (units === 0) {
+    if (nextUnits === 0) {
       const { error } = await supabase
         .from('investors')
-        .update({ original_investment: gross, updated_at: new Date().toISOString() })
+        .update({ original_investment: nextGross, updated_at: new Date().toISOString() })
         .eq('id', investorRowId);
       if (error) return { ok: false, error: error.message };
     }

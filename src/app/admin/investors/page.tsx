@@ -43,6 +43,7 @@ export default function AdminInvestorsPage() {
   const [editForm, setEditForm] = useState({
     firstName: '', lastName: '', email: '', phone: '', round: '', notes: '',
     targetedSubscribers: '', totalSubscribers: '', investedAmount: '',
+    credits: '', certificateNumber: '', joinDate: '',
   });
 
   useEffect(() => {
@@ -148,6 +149,16 @@ export default function AdminInvestorsPage() {
         inv.originalInvestment === null || inv.originalInvestment === undefined
           ? ''
           : String(inv.originalInvestment),
+      // The holding on screen, not the opening row: that is the figure an
+      // admin is looking at when they decide it is wrong.
+      credits:
+        inv.currentStakesOwned === null || inv.currentStakesOwned === undefined
+          ? ''
+          : String(inv.currentStakesOwned),
+      certificateNumber: inv.certificateNumber || '',
+      // The date input needs YYYY-MM-DD; anything else would show as blank and
+      // then clear a good date on save.
+      joinDate: inv.joinDate ? String(inv.joinDate).slice(0, 10) : '',
     });
     setEditMode(true);
   };
@@ -240,6 +251,27 @@ export default function AdminInvestorsPage() {
       if (rounded !== current) newInvestment = rounded;
     }
 
+    // Credits go through the same ledger row as the amount, for the same
+    // reason: current_stakes_owned is derived and a figure typed onto the
+    // investor row would not survive the next transaction.
+    const creditsRaw = editForm.credits.replace(/[,\s_]/g, '');
+    let newCredits: number | null = null;
+    if (creditsRaw !== '') {
+      const parsed = Number(creditsRaw);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        setErrorMsg('Credits must be a whole number, for example 160000.');
+        return;
+      }
+      const rounded = Math.round(parsed);
+      if (rounded !== Number(selectedInvestor.currentStakesOwned || 0)) newCredits = rounded;
+    }
+
+    const joinDateRaw = editForm.joinDate.trim();
+    if (joinDateRaw !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(joinDateRaw)) {
+      setErrorMsg('Join Date must be a date, for example 2026-09-14.');
+      return;
+    }
+
     setErrorMsg('');
     setSaving(true);
     const ok = await adminService.updateInvestor(selectedInvestor.id, {
@@ -250,23 +282,41 @@ export default function AdminInvestorsPage() {
       round: editForm.round,
       notes: editForm.notes,
       targetedSubscribers: editForm.targetedSubscribers,
+      certificateNumber: editForm.certificateNumber,
+      // A blank box leaves the stored date exactly as it was.
+      ...(joinDateRaw === '' ? {} : { joinDate: joinDateRaw }),
       // A blank box leaves the stored count exactly as it was.
       ...(totalSubs === null ? {} : { totalSubscribers: totalSubs }),
     });
-    // Applied after the profile write and only when it actually changed, so a
-    // routine edit of a phone number never rewrites a ledger row.
-    if (ok && newInvestment !== null) {
-      const res = await adminService.updateInvestorInvestment(selectedInvestor.id, newInvestment);
+    // Applied after the profile write and only when something actually
+    // changed, so a routine edit of a phone number never rewrites a ledger
+    // row. Both figures go in one call because they share the opening row -
+    // writing them separately would compute the price per credit twice, the
+    // first time against a figure already on its way out.
+    if (ok && (newInvestment !== null || newCredits !== null)) {
+      const res = await adminService.updateInvestorOpeningPosition(selectedInvestor.id, {
+        ...(newInvestment === null ? {} : { amount: newInvestment }),
+        ...(newCredits === null ? {} : { credits: newCredits }),
+      });
       if (!res.ok) {
-        setErrorMsg(`Profile saved, but the investment amount could not be updated: ${res.error}`);
+        setErrorMsg(`Profile saved, but the ledger could not be updated: ${res.error}`);
         setSaving(false);
         return;
       }
-      await adminService.createAuditLog(
-        'Investment Amount Updated', selectedInvestor.id,
-        { originalInvestment: selectedInvestor.originalInvestment },
-        { originalInvestment: newInvestment }
-      );
+      if (newInvestment !== null) {
+        await adminService.createAuditLog(
+          'Investment Amount Updated', selectedInvestor.id,
+          { originalInvestment: selectedInvestor.originalInvestment },
+          { originalInvestment: newInvestment }
+        );
+      }
+      if (newCredits !== null) {
+        await adminService.createAuditLog(
+          'Credits Updated', selectedInvestor.id,
+          { currentStakesOwned: selectedInvestor.currentStakesOwned },
+          { currentStakesOwned: newCredits }
+        );
+      }
     }
 
     if (ok) {
@@ -631,6 +681,9 @@ export default function AdminInvestorsPage() {
                       { key: 'phone', label: 'Phone' },
                       { key: 'round', label: 'Round' },
                       { key: 'investedAmount', label: 'Investment Amount ($)', placeholder: 'e.g. 2000.00' },
+                      { key: 'credits', label: 'SeeItCookIt Credits', placeholder: 'Whole number, e.g. 160000' },
+                      { key: 'certificateNumber', label: 'Certificate Number', placeholder: 'e.g. CERT-CN-000031' },
+                      { key: 'joinDate', label: 'Join Date', placeholder: 'YYYY-MM-DD' },
                       { key: 'targetedSubscribers', label: 'Targeted Subscribers', placeholder: 'e.g. 100, 75+ or 3-6+' },
                       { key: 'totalSubscribers', label: 'Total Subscribers', placeholder: 'Whole number, e.g. 12480' },
                     ].map((field) => (
