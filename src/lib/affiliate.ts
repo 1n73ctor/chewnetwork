@@ -6,11 +6,12 @@
  * can never drift from the figure that was actually recorded.
  */
 
-/** Share of the first payment an affiliate earns. */
+/** Share of each payment an affiliate earns. */
 export const AFFILIATE_COMMISSION_RATE = 0.5;
 
 /**
- * Commission is paid on the FIRST payment only. Renewals earn nothing.
+ * Commission is paid on EVERY successful payment, the first and each renewal,
+ * for as long as the subscriber stays. One commission per Stripe invoice.
  * This constant exists so the wording in the portal and the behaviour of the
  * webhook cannot disagree about it.
  */

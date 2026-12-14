@@ -2,7 +2,6 @@
 
 import React, { useMemo } from 'react';
 import {
-  AFFILIATE_COMMISSION_RATE,
   formatMoney,
   maskEmail,
   summariseReferrals,
@@ -53,10 +52,6 @@ export default function AffiliateView({
     <div className="p-4 lg:p-6 space-y-4 max-w-screen-2xl mx-auto">
       <div>
         <h1 className="text-white text-2xl font-bold">Affiliate Program</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Earn {Math.round(AFFILIATE_COMMISSION_RATE * 100)}% of the first payment when someone
-          subscribes through your link.
-        </p>
       </div>
 
       {/* ---- The link ---- */}
@@ -96,7 +91,7 @@ export default function AffiliateView({
 
         <p className="text-xs text-muted-foreground mt-3">
           Share this anywhere. When someone subscribes after following it, the commission is
-          recorded against your account automatically.
+          added to your account automatically.
         </p>
       </div>
 
@@ -189,8 +184,8 @@ export default function AffiliateView({
         <h2 className="text-white font-semibold mb-3">How it works</h2>
         <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
           <li>
-            You earn <strong className="text-white">50% of the first payment</strong> only.
-            Renewals after that do not earn commission.
+            Commission is earned on <strong className="text-white">every payment</strong> your
+            referral makes, for as long as they stay subscribed. It stops when they cancel.
           </li>
           <li>
             The commission follows what was actually paid, so a discount code reduces it.

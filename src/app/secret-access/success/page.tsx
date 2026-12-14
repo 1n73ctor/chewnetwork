@@ -32,7 +32,7 @@ export default function FoundingSuccessPage() {
           </h1>
           <p className="text-muted-foreground leading-relaxed mb-8">
             Your Founding membership is being set up. Stripe has emailed your receipt, and your
-            member dashboard — including your 50% lifetime referral link — unlocks shortly.
+            member dashboard — including your referral link — unlocks shortly.
           </p>
           <div className="bg-card border border-border rounded-2xl p-6 text-left mb-8">
             <h2 className="font-bold text-foreground text-sm mb-3">What happens next</h2>

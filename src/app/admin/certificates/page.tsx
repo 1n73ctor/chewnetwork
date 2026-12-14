@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { adminService, type Investor } from '@/lib/services/investorService';
-import AdminAnnouncementBar from '@/components/admin/AdminAnnouncementBar';
 import AppLogo from '@/components/ui/AppLogo';
 import { HomeIcon, UsersIcon, CircleStackIcon, FolderIcon, DocumentChartBarIcon, NewspaperIcon, PhoneIcon, ClipboardDocumentListIcon, ArrowDownTrayIcon, ArrowRightOnRectangleIcon, GiftIcon, DocumentTextIcon, UserGroupIcon, BuildingStorefrontIcon, EnvelopeIcon, MagnifyingGlassIcon, ArrowPathIcon, Cog6ToothIcon, UserCircleIcon, FingerPrintIcon, ChevronDownIcon, BanknotesIcon } from '@heroicons/react/24/outline';
 
@@ -94,12 +93,8 @@ export function AdminLayout({ children, activeId }: { children: React.ReactNode;
   const handleLogout = async () => { await signOut(); router.push('/login'); };
 
   return (
-    <div className="flex min-h-screen bg-background pt-10">
-      <AdminAnnouncementBar />
-      {/* top-10 / h-[calc(100%-2.5rem)]: the announcement strip is fixed at 40px,
-          and this aside is fixed too, so it has to start below it rather than
-          under it. The pt-10 above does the same for the main column. */}
-      <aside className="hidden lg:flex flex-col w-64 bg-card border-r border-border fixed left-0 top-10 h-[calc(100%-2.5rem)] z-30 overflow-y-auto">
+    <div className="flex min-h-screen bg-background">
+      <aside className="hidden lg:flex flex-col w-64 bg-card border-r border-border fixed left-0 top-0 h-full z-30 overflow-y-auto">
         <div className="px-4 pt-5 pb-4 border-b border-border flex-shrink-0">
           <div className="flex items-center gap-2 mb-1">
             <AppLogo size={32} />

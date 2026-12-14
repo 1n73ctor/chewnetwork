@@ -125,7 +125,12 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col sidebar-width bg-card border-r border-border flex-shrink-0 fixed left-0 top-0 h-full z-30">
+      {/* top-10 / h-[calc(100%-2.5rem)]: the announcement strip is fixed at
+          40px and this aside is fixed too, so it has to start below the strip
+          rather than under it. AppLayout's pt-10 does the same for the main
+          column. The mobile drawer below is a modal and deliberately covers
+          the strip. */}
+      <aside className="hidden lg:flex flex-col sidebar-width bg-card border-r border-border flex-shrink-0 fixed left-0 top-10 h-[calc(100%-2.5rem)] z-30">
         {sidebarContent}
       </aside>
 

@@ -59,7 +59,7 @@ export default function AffiliatesView({
       <div>
         <h1 className="text-white text-2xl font-bold">Affiliate Commissions</h1>
         <p className="text-muted-foreground text-sm mt-1">
-          50% of the first payment, earned when someone subscribes through an investor&rsquo;s link.
+          Earned on every payment a subscriber makes through an investor&rsquo;s link.
         </p>
       </div>
 

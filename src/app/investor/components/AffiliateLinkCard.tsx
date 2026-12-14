@@ -7,7 +7,6 @@ import {
   CheckIcon,
   BanknotesIcon,
 } from '@heroicons/react/24/outline';
-import { AFFILIATE_COMMISSION_RATE } from '@/lib/affiliate';
 
 export interface AffiliateLinkCardViewProps {
   loading: boolean;
@@ -52,9 +51,6 @@ export default function AffiliateLinkCardView({ loading, link }: AffiliateLinkCa
       ) : link ? (
         <>
           <div className="bg-background/50 rounded-lg p-3 mb-3">
-            <p className="text-xs text-muted-foreground mb-1">
-              Earn {Math.round(AFFILIATE_COMMISSION_RATE * 100)}% of the first payment
-            </p>
             <p className="text-white text-xs font-mono break-all leading-relaxed">{link}</p>
           </div>
 
