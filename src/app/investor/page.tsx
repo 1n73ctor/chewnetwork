@@ -7,6 +7,7 @@ import QuickAccessGrid from './components/QuickAccessGrid';
 import OwnershipJourney from './components/OwnershipJourney';
 import NetworkUpdates from './components/NetworkUpdates';
 import InvestorHotline from './components/InvestorHotline';
+import InvestorWebsiteCard from './components/InvestorWebsiteCard';
 
 export default function DashboardPage() {
   return (
@@ -29,6 +30,7 @@ export default function DashboardPage() {
 
           {/* Right panel */}
           <div className="xl:w-[300px] 2xl:w-[320px] flex-shrink-0 space-y-4">
+            <InvestorWebsiteCard />
             <NetworkUpdates />
             <InvestorHotline />
           </div>

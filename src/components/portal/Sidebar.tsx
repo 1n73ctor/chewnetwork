@@ -17,6 +17,7 @@ import {
   FolderIcon,
   UserGroupIcon,
   BuildingStorefrontIcon,
+  BanknotesIcon,
   QuestionMarkCircleIcon,
   Cog6ToothIcon,
   ArrowRightOnRectangleIcon,
@@ -43,6 +44,7 @@ const navItems: NavItem[] = [
   { id: 'nav-documents', label: 'My Documents', href: '/investor/documents', icon: <FolderIcon className="w-5 h-5 flex-shrink-0" /> },
   { id: 'nav-beneficiary', label: 'Beneficiary Info', href: '/investor/beneficiary-info', icon: <UserGroupIcon className="w-5 h-5 flex-shrink-0" /> },
   { id: 'nav-build', label: 'Build With Chew', href: '/investor/build-with-chew', icon: <BuildingStorefrontIcon className="w-5 h-5 flex-shrink-0" /> },
+  { id: 'nav-affiliate', label: 'Affiliate Program', href: '/investor/affiliate', icon: <BanknotesIcon className="w-5 h-5 flex-shrink-0" /> },
   { id: 'nav-faqs', label: 'FAQs', href: '/investor/faqs', icon: <QuestionMarkCircleIcon className="w-5 h-5 flex-shrink-0" /> },
   { id: 'nav-settings', label: 'Settings', href: '/investor/settings', icon: <Cog6ToothIcon className="w-5 h-5 flex-shrink-0" /> },
 ];
