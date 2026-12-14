@@ -5,7 +5,7 @@ import { isAffiliateCodeShape, normaliseAffiliateCode } from '@/lib/affiliate';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { CheckIcon, LockClosedIcon, PlayCircleIcon } from '@heroicons/react/24/outline';
+import { CheckIcon, LockClosedIcon } from '@heroicons/react/24/outline';
 
 /**
  * Founding member access — the page the launch strip's "Claim your spot"
@@ -46,7 +46,7 @@ const PLANS = [
 const PLAN_FEATURES = [
   'Unlimited AI cooking videos',
   'Zero watermarks',
-  'Exclusive 50% lifetime referral link — first 25,000 members only, unlocks in your member dashboard',
+  'Exclusive referral link — first 25,000 members only, unlocks in your member dashboard',
   'All future features free or discounted up to 50%, with your price locked in',
   'VIP beta feedback access, unlocks in your member dashboard',
 ];
@@ -70,6 +70,19 @@ const AGREEMENT_POINTS = [
   },
 ];
 
+
+/**
+ * The Secret Weapon briefing.
+ *
+ * Embedded from youtube-nocookie.com rather than youtube.com: on the ordinary
+ * domain YouTube sets tracking cookies for every visitor who merely loads the
+ * page, whether or not they ever press play. Only the id is passed, so none of
+ * the tracking parameters that come attached to a share link travel with it.
+ *
+ * Source: https://www.youtube.com/watch?v=Fv0-2yvacO8
+ */
+const BRIEFING_VIDEO_ID = 'Fv0-2yvacO8';
+const BRIEFING_VIDEO_TITLE = 'See It Cook It | Your Secret Weapon';
 
 export default function SecretAccessPage() {
   // Ticked by default, as asked. Note this weakens the box as evidence that
@@ -182,14 +195,30 @@ export default function SecretAccessPage() {
         <div className="max-w-3xl mx-auto">
           <StepHeading n={1} title="Watch the Secret Weapon Briefing" />
           <div className="bg-card border border-border rounded-2xl overflow-hidden">
-            <div className="aspect-video bg-dark-panel flex flex-col items-center justify-center gap-3 text-center px-6">
-              <PlayCircleIcon className="w-14 h-14 text-white/30" aria-hidden="true" />
-              <p className="text-white/70 font-semibold">The briefing video is coming soon</p>
-              <p className="text-white/50 text-sm max-w-sm">
-                In the meantime, read the Insider Agreement below — it covers everything the briefing does.
-              </p>
+            <div className="relative aspect-video bg-black">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${BRIEFING_VIDEO_ID}?rel=0&modestbranding=1&playsinline=1`}
+                title={BRIEFING_VIDEO_TITLE}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
             </div>
           </div>
+          <p className="text-white/50 text-sm mt-3">
+            Can&apos;t see the video?{' '}
+            <a
+              href={`https://www.youtube.com/watch?v=${BRIEFING_VIDEO_ID}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-white"
+            >
+              Watch it on YouTube
+            </a>
+            .
+          </p>
         </div>
       </section>
 

@@ -5,9 +5,9 @@ import Link from 'next/link';
 import SantaSleigh from './SantaSleigh';
 
 /**
- * The slim announcement strip that sits above the back office, matching the
- * one on the public site: near-black bar, a coloured dot, a short uppercase
- * label, a sentence, and a pill call to action on the right.
+ * The slim announcement strip that sits above the investor portal, matching
+ * the one on the public site: near-black bar, a coloured dot, a short
+ * uppercase label, a sentence, and a pill call to action on the right.
  *
  * Every piece of wording is a prop rather than baked in, because the message
  * is the part that changes - the strip itself does not. The defaults carry the
@@ -19,15 +19,15 @@ import SantaSleigh from './SantaSleigh';
  * taken, that is a real change with a real source behind it, not a default.
  *
  * HEIGHT IS FIXED AT 40px and the sentence truncates rather than wrapping.
- * AdminLayout offsets the fixed sidebar and the main column by exactly this
- * much, so a bar that grew to two lines on a narrow screen would leave the
- * sidebar overlapping it. The label and the dot drop away on small screens to
+ * AppLayout and the portal Sidebar offset themselves by exactly this much, so
+ * a bar that grew to two lines on a narrow screen would leave the sidebar
+ * overlapping it. The label and the dot drop away on small screens to
  * keep the sentence readable instead.
  */
 
-export const ADMIN_BAR_HEIGHT_PX = 40;
+export const ANNOUNCEMENT_BAR_HEIGHT_PX = 40;
 
-export interface AdminAnnouncementBarProps {
+export interface AnnouncementBarProps {
   /** Short uppercase lead-in, e.g. "LIVE DATA". Hidden on small screens. */
   label?: string;
   /** The sentence itself. Truncates on narrow screens. */
@@ -37,7 +37,7 @@ export interface AdminAnnouncementBarProps {
   ctaHref?: string;
 }
 
-export default function AdminAnnouncementBar({
+export default function AnnouncementBar({
   label = 'FOUNDING 25,000 LAUNCH',
   message = (
     <>
@@ -47,14 +47,14 @@ export default function AdminAnnouncementBar({
   ),
   ctaLabel = 'Claim your spot',
   ctaHref = '/secret-access',
-}: AdminAnnouncementBarProps) {
+}: AnnouncementBarProps) {
   const showCta = Boolean(ctaLabel && ctaHref);
 
   return (
     <div
       className="fixed top-0 left-0 right-0 z-50 h-10 bg-[#141210] border-b border-white/10 overflow-hidden"
       role="region"
-      aria-label="Administrator notice"
+      aria-label="Founding launch notice"
     >
       {/* Santa and reindeer, crossing behind the message.
           Centred with flex, NOT -translate-y-1/2: the santaRide keyframes set

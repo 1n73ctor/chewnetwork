@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Toaster } from 'sonner';
 import Sidebar from './Sidebar';
+import AnnouncementBar from './AnnouncementBar';
 import Topbar from './Topbar';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -33,7 +34,11 @@ export default function AppLayout({ children }: AppLayoutProps) {
   }
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    /* pt-10 reserves the announcement strip's 40px. The shell is h-screen with
+       box-sizing: border-box, so the padding comes out of that height rather
+       than pushing the bottom of the page off the viewport. */
+    <div className="flex h-screen bg-background overflow-hidden pt-10">
+      <AnnouncementBar />
       <Sidebar
         mobileOpen={mobileOpen}
         onMobileClose={() => setMobileOpen(false)}
