@@ -72,7 +72,12 @@ const AGREEMENT_POINTS = [
 
 
 export default function SecretAccessPage() {
-  const [agreed, setAgreed] = useState(false);
+  // Ticked by default, as asked. Note this weakens the box as evidence that
+  // anyone agreed to anything: pre-ticked consent is not consent under UK/EU
+  // rules and reads as a dark pattern to a regulator. It stays un-tickable
+  // only in the sense that the customer can still clear it before paying, and
+  // Stripe's own terms are accepted separately at checkout.
+  const [agreed, setAgreed] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [cancelled, setCancelled] = useState(false);
