@@ -7,6 +7,8 @@ import { adminService, type Investor } from '@/lib/services/investorService';
 import { AdminLayout } from '../certificates/page';
 import { BuildingStorefrontIcon, MagnifyingGlassIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { createClient } from '@/lib/supabase/client';
+import { normaliseWebsiteUrl } from '@/lib/website';
+import CreatorFields from './CreatorFields';
 
 export default function AdminCreatorsPage() {
   const { isAdmin, loading } = useAuth();
@@ -22,6 +24,7 @@ export default function AdminCreatorsPage() {
     creatorProgramStatus: false,
     creatorBrandApproach: '',
     creatorWebsiteStatus: '',
+    websiteUrl: '',
     creatorAffiliateStatus: '',
     creatorAiContentStatus: '',
     creatorSocialPlatforms: 0,
@@ -49,6 +52,7 @@ export default function AdminCreatorsPage() {
       creatorProgramStatus: inv.creatorProgramStatus || false,
       creatorBrandApproach: inv.creatorBrandApproach || '',
       creatorWebsiteStatus: inv.creatorWebsiteStatus || '',
+      websiteUrl: inv.websiteUrl || '',
       creatorAffiliateStatus: inv.creatorAffiliateStatus || '',
       creatorAiContentStatus: inv.creatorAiContentStatus || '',
       creatorSocialPlatforms: inv.creatorSocialPlatforms || 0,
@@ -64,6 +68,10 @@ export default function AdminCreatorsPage() {
       creator_program_status: creatorForm.creatorProgramStatus,
       creator_brand_approach: creatorForm.creatorBrandApproach || null,
       creator_website_status: creatorForm.creatorWebsiteStatus || null,
+      // Normalised, never stored as typed: a bare domain gains https://, and
+      // anything that is not http(s) is stored as NULL rather than becoming a
+      // live link on the investor's dashboard. The column has the same rule.
+      website_url: normaliseWebsiteUrl(creatorForm.websiteUrl),
       creator_affiliate_status: creatorForm.creatorAffiliateStatus || null,
       creator_ai_content_status: creatorForm.creatorAiContentStatus || null,
       creator_social_platforms: creatorForm.creatorSocialPlatforms,
@@ -183,55 +191,7 @@ export default function AdminCreatorsPage() {
                 ))}
               </div>
 
-              {/* Creator fields */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm text-white font-medium">Creator Program Active</label>
-                  <button
-                    onClick={() => setCreatorForm({ ...creatorForm, creatorProgramStatus: !creatorForm.creatorProgramStatus })}
-                    className={`w-12 h-6 rounded-full flex items-center px-0.5 transition-all ${creatorForm.creatorProgramStatus ? 'bg-primary justify-end' : 'bg-border justify-start'}`}
-                  >
-                    <div className="w-5 h-5 rounded-full bg-white" />
-                  </button>
-                </div>
-
-                {creatorForm.creatorProgramStatus && (
-                  <>
-                    <div>
-                      <label className="text-xs text-muted-foreground font-medium mb-1.5 block">Brand Approach</label>
-                      <select
-                        value={creatorForm.creatorBrandApproach}
-                        onChange={(e) => setCreatorForm({ ...creatorForm, creatorBrandApproach: e.target.value })}
-                        className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-primary"
-                      >
-                        <option value="">Select...</option>
-                        <option value="behind_the_scenes">Behind the Scenes</option>
-                        <option value="you_are_the_brand">You Are the Brand</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground font-medium mb-1.5 block">Website Status</label>
-                      <input type="text" value={creatorForm.creatorWebsiteStatus} onChange={(e) => setCreatorForm({ ...creatorForm, creatorWebsiteStatus: e.target.value })} placeholder="e.g. IN DEVELOPMENT" className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-primary" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground font-medium mb-1.5 block">Affiliate Setup</label>
-                      <input type="text" value={creatorForm.creatorAffiliateStatus} onChange={(e) => setCreatorForm({ ...creatorForm, creatorAffiliateStatus: e.target.value })} placeholder="e.g. IN PROGRESS" className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-primary" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground font-medium mb-1.5 block">AI Content Status</label>
-                      <input type="text" value={creatorForm.creatorAiContentStatus} onChange={(e) => setCreatorForm({ ...creatorForm, creatorAiContentStatus: e.target.value })} placeholder="e.g. ACTIVE" className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-primary" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground font-medium mb-1.5 block">Social Platforms</label>
-                      <input type="number" min="0" value={creatorForm.creatorSocialPlatforms} onChange={(e) => setCreatorForm({ ...creatorForm, creatorSocialPlatforms: parseInt(e.target.value) || 0 })} className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-primary" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground font-medium mb-1.5 block">90-Day Buildout Start Date</label>
-                      <input type="date" value={creatorForm.creator90dayStart} onChange={(e) => setCreatorForm({ ...creatorForm, creator90dayStart: e.target.value })} className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-primary" />
-                    </div>
-                  </>
-                )}
-              </div>
+              <CreatorFields creatorForm={creatorForm} setCreatorForm={setCreatorForm} />
 
               <button
                 onClick={handleSaveCreator}

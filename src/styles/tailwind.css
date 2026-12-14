@@ -597,3 +597,34 @@
   font-size: 13.5px;
 }
 .portal-scope .overview-table-row:last-child { border-bottom: none; }
+
+/* ============================================================
+   Founding launch - Santa's sleigh crossing the admin strip.
+
+   The sleigh is 180px wide, so the travel is measured in px at the ends
+   rather than vw: a vw-based start left the team half on screen on a narrow
+   window. It leaves fully before it fades and arrives fully after.
+   ============================================================ */
+
+@keyframes santaRide {
+  0%   { transform: translateX(-210px); opacity: 0; }
+  7%   { opacity: 0.8; }
+  88%  { opacity: 0.8; }
+  100% { transform: translateX(calc(100vw + 30px)); opacity: 0; }
+}
+
+/* A long, shallow rise and fall - it is flying, not trotting. */
+@keyframes santaGlide {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2.5px); }
+}
+
+.santa-run { animation: santaRide 18s linear infinite; pointer-events: none; }
+.santa-rider { animation: santaGlide 3.2s ease-in-out infinite; }
+
+/* A looping flypast in the corner of the eye is exactly the motion that makes
+   some people queasy. Park it near the left edge instead, still legible. */
+@media (prefers-reduced-motion: reduce) {
+  .santa-run { animation: none; transform: translateX(16px); opacity: 0.8; }
+  .santa-rider { animation: none; }
+}

@@ -32,6 +32,10 @@ export interface Investor {
   targetedSubscribers: string;
   /** Subscribers reached so far. A count. */
   totalSubscribers: number;
+  /** Referral code behind this investor's affiliate link. */
+  affiliateCode: string;
+  /** The investor's own site. Empty means none yet. */
+  websiteUrl: string;
   beneficiaryName: string;
   beneficiaryRelationship: string;
   beneficiaryEmail: string;
@@ -148,6 +152,10 @@ function mapInvestor(row: any): Investor {
     // migration renders a blank target and a zero count instead of throwing.
     targetedSubscribers: row.targeted_subscribers || '',
     totalSubscribers: Number(row.total_subscribers || 0),
+    // Empty while a bundle is deployed ahead of the affiliate migration; the
+    // portal shows "not issued yet" rather than a broken link.
+    affiliateCode: row.affiliate_code || '',
+    websiteUrl: row.website_url || '',
     beneficiaryName: row.beneficiary_name || '',
     beneficiaryRelationship: row.beneficiary_relationship || '',
     beneficiaryEmail: row.beneficiary_email || '',
