@@ -14,9 +14,11 @@ import SantaSleigh from './SantaSleigh';
  * Founding launch pitch and point at /secret-access, matching the strip on
  * seeitcookit.com.
  *
- * THE COUNT IS NOT LIVE. It reads "25,000 of 25,000" exactly as supplied; no
- * figure here is derived from the database. If it should fall as spots are
- * taken, that is a real change with a real source behind it, not a default.
+ * THE COUNT IS NOT LIVE. It reads "24,973 of 25,000" because that is what was
+ * asked for; no figure here is derived from the database, so it will not fall
+ * as spots are actually taken. Making it move with reality is a real change
+ * with a real source behind it, not a default - and until then this number
+ * only changes when someone edits this file.
  *
  * HEIGHT IS FIXED AT 40px and the sentence truncates rather than wrapping.
  * AppLayout and the portal Sidebar offset themselves by exactly this much, so
@@ -41,7 +43,7 @@ export default function AnnouncementBar({
   label = 'FOUNDING 25,000 LAUNCH',
   message = (
     <>
-      Only <strong className="font-bold text-white">25,000</strong> of{' '}
+      Only <strong className="font-bold text-white">24,973</strong> of{' '}
       <strong className="font-bold text-white">25,000</strong> Founding Spots Remaining!
     </>
   ),
