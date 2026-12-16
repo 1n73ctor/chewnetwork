@@ -1,55 +1,112 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import SantaSleigh from './SantaSleigh';
+import { launch, type FoundingStatus } from '@/lib/launch/config';
 
 /**
- * The slim announcement strip that sits above the investor portal, matching
- * the one on the public site: near-black bar, a coloured dot, a short
- * uppercase label, a sentence, and a pill call to action on the right.
+ * The slim announcement strip above the investor portal, matching the launch
+ * bar on seeitcookit.com: near-black bar, a coloured dot, a short uppercase
+ * label, a sentence, and a pill call to action on the right.
  *
- * Every piece of wording is a prop rather than baked in, because the message
- * is the part that changes - the strip itself does not. The defaults carry the
- * Founding launch pitch and point at /secret-access, matching the strip on
- * seeitcookit.com.
+ * THE COUNT IS REAL AND IT IS NOT OURS. It comes from seeitcookit.com's public
+ * /api/launch/founding through our own /api/founding/status, refreshed every
+ * minute. Counting this project's own founding_members table would give a
+ * different number, because checkout also runs on the other site; two places
+ * each publishing their own total is how customers get told two things.
  *
- * THE COUNT IS NOT LIVE. It reads "24,973 of 25,000" because that is what was
- * asked for; no figure here is derived from the database, so it will not fall
- * as spots are actually taken. Making it move with reality is a real change
- * with a real source behind it, not a default - and until then this number
- * only changes when someone edits this file.
+ * NO NUMBER IS SHOWN UNLESS IT IS KNOWN. When the backend cannot answer the
+ * bar falls back to the price line instead of a figure. An invented count is
+ * a claim about scarcity made to someone deciding whether to pay.
+ *
+ * THE BAR HIDES ITSELF when the offer is closed or the last spot has gone, so
+ * it cannot go on advertising spots that no longer exist.
  *
  * HEIGHT IS FIXED AT 40px and the sentence truncates rather than wrapping.
  * AppLayout and the portal Sidebar offset themselves by exactly this much, so
  * a bar that grew to two lines on a narrow screen would leave the sidebar
- * overlapping it. The label and the dot drop away on small screens to
- * keep the sentence readable instead.
+ * overlapping it. The label and the dot drop away on small screens to keep the
+ * sentence readable instead.
  */
 
 export const ANNOUNCEMENT_BAR_HEIGHT_PX = 40;
 
+const REFRESH_MS = 60_000;
+
+/** Real spot count, refreshed each minute. Null until known, or when it cannot be had. */
+function useFoundingStatus(active: boolean) {
+  const [status, setStatus] = useState<FoundingStatus | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+    let alive = true;
+
+    const load = () =>
+      fetch('/api/founding/status')
+        .then((res) => (res.ok ? res.json() : { status: null }))
+        .then((body: { status?: FoundingStatus | null }) => {
+          if (alive) setStatus(body.status ?? null);
+        })
+        .catch(() => undefined); // a failed poll leaves the last good answer alone
+
+    load();
+    const handle = setInterval(load, REFRESH_MS);
+    return () => {
+      alive = false;
+      clearInterval(handle);
+    };
+  }, [active]);
+
+  return status;
+}
+
 export interface AnnouncementBarProps {
-  /** Short uppercase lead-in, e.g. "LIVE DATA". Hidden on small screens. */
+  /** Short uppercase lead-in. Hidden on small screens. */
   label?: string;
-  /** The sentence itself. Truncates on narrow screens. */
+  /** Overrides the launch message entirely, count and all. */
   message?: React.ReactNode;
   /** Pill text. Omit along with href to hide the pill entirely. */
   ctaLabel?: string;
   ctaHref?: string;
 }
 
+const formatCount = (n: number) => n.toLocaleString('en-US');
+
 export default function AnnouncementBar({
-  label = 'FOUNDING 25,000 LAUNCH',
-  message = (
-    <>
-      Only <strong className="font-bold text-white">24,973</strong> of{' '}
-      <strong className="font-bold text-white">25,000</strong> Founding Spots Remaining!
-    </>
-  ),
+  label,
+  message,
   ctaLabel = 'Claim your spot',
-  ctaHref = '/secret-access',
+  ctaHref = launch.ctaHref,
 }: AnnouncementBarProps) {
+  const overridden = message !== undefined;
+  const status = useFoundingStatus(!overridden);
+
+  const remaining = status ? status.remaining : null;
+  const closed = status !== null && (!status.open || remaining === 0);
+
+  if (!overridden && closed) return null;
+
+  const cap = status?.cap ?? launch.cap;
+  const resolvedLabel = label ?? `FOUNDING ${formatCount(cap)} LAUNCH`;
+
+  const resolvedMessage =
+    message ??
+    (remaining !== null ? (
+      <>
+        Only <strong className="font-bold text-white">{formatCount(remaining)}</strong> of{' '}
+        <strong className="font-bold text-white">{formatCount(cap)}</strong> Founding Spots
+        Remaining!
+      </>
+    ) : (
+      // No count available. The price is a fact we hold ourselves, so it can
+      // be stated where a spot count cannot.
+      <>
+        Lock in <strong className="font-bold text-white">{launch.foundingPrice}/month</strong> for
+        life before prices jump to {launch.publicPrice}/month.
+      </>
+    ));
+
   const showCta = Boolean(ctaLabel && ctaHref);
 
   return (
@@ -75,14 +132,16 @@ export default function AnnouncementBar({
       </div>
 
       <div className="relative z-10 h-full max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-center gap-2 sm:gap-3">
-        {label && (
+        {resolvedLabel && (
           <span className="hidden sm:flex items-center gap-2 flex-shrink-0">
             <span className="w-2 h-2 rounded-full bg-orange-500" aria-hidden="true" />
-            <span className="text-orange-400 font-extrabold text-xs tracking-widest">{label}:</span>
+            <span className="text-orange-400 font-extrabold text-xs tracking-widest">
+              {resolvedLabel}:
+            </span>
           </span>
         )}
 
-        <p className="text-white/90 text-xs sm:text-sm truncate min-w-0">{message}</p>
+        <p className="text-white/90 text-xs sm:text-sm truncate min-w-0">{resolvedMessage}</p>
 
         {showCta && (
           <Link
