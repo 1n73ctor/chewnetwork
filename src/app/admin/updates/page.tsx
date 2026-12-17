@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { adminService, type InvestorUpdate } from '@/lib/services/investorService';
 import { AdminLayout } from '../certificates/page';
+import RichText from '@/components/RichText';
 import { PlusIcon, XMarkIcon, CheckIcon } from '@heroicons/react/24/outline';
 import { createClient } from '@/lib/supabase/client';
 
@@ -25,6 +26,7 @@ export default function AdminUpdatesPage() {
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<InvestorUpdate | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [form, setForm] = useState({
@@ -152,13 +154,41 @@ export default function AdminUpdatesPage() {
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground font-medium mb-1.5 block">Short Description</label>
-                  <input type="text" value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} placeholder="Brief summary..."
-                    className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors" />
+                  <textarea value={form.shortDescription} onChange={(e) => setForm({ ...form, shortDescription: e.target.value })} placeholder="Brief summary..." rows={2}
+                    className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors resize-y" />
+                  <p className="text-[11px] text-muted-foreground/70 mt-1.5">
+                    Shown as the two-line preview on the dashboard and in the list, where tags are
+                    stripped to plain text. Put anything you want formatted in Full Content.
+                  </p>
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground font-medium mb-1.5 block">Full Content</label>
-                  <textarea value={form.fullContent} onChange={(e) => setForm({ ...form, fullContent: e.target.value })} placeholder="Full update content..." rows={4}
-                    className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors resize-none" />
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs text-muted-foreground font-medium">Full Content</label>
+                    {form.fullContent.trim() && (
+                      <button type="button" onClick={() => setShowPreview((v) => !v)}
+                        className="text-[11px] text-primary hover:underline font-medium">
+                        {showPreview ? 'Hide preview' : 'Preview'}
+                      </button>
+                    )}
+                  </div>
+                  <textarea value={form.fullContent} onChange={(e) => setForm({ ...form, fullContent: e.target.value })}
+                    placeholder={'Full update content...\n\nHTML is allowed: <b>bold</b>, <i>italic</i>, <ul><li>lists</li></ul>, <h3>headings</h3>, <a href="https://...">links</a>.'}
+                    rows={8}
+                    className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors resize-y font-mono" />
+                  <p className="text-[11px] text-muted-foreground/70 mt-1.5">
+                    HTML allowed: <code className="text-primary/80">&lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;br&gt; &lt;p&gt; &lt;h3&gt;
+                    &lt;ul&gt; &lt;li&gt; &lt;blockquote&gt; &lt;a href&gt;</code> and simple tables. A web address or
+                    email typed on its own becomes a link automatically. Scripts, styles and
+                    event handlers are removed before investors see it.
+                  </p>
+                  {showPreview && form.fullContent.trim() && (
+                    <div className="mt-3 bg-background border border-border rounded-xl p-4">
+                      <p className="text-[10px] font-bold tracking-widest text-muted-foreground mb-2">
+                        AS INVESTORS WILL SEE IT
+                      </p>
+                      <RichText html={form.fullContent} />
+                    </div>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
