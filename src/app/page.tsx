@@ -11,7 +11,7 @@ import ChallengeSection from '@/app/components/ChallengeSection';
 import CreatorSection from '@/app/components/CreatorSection';
 import RestaurantSection from '@/app/components/RestaurantSection';
 import AcademySection from '@/app/components/AcademySection';
-import SignupCTA from '@/app/components/SignupCTA';
+import ChewCommunity from '@/app/components/ChewCommunity';
 
 export const metadata: Metadata = {
   title: 'ChewNetwork — The Future Home of Food',
@@ -65,7 +65,7 @@ export default function HomePage() {
         <CreatorSection />
         <RestaurantSection />
         <AcademySection />
-        <SignupCTA />
+        <ChewCommunity />
         <Footer />
       </main>
     </>);
