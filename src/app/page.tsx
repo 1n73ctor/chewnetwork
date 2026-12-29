@@ -58,6 +58,7 @@ export default function HomePage() {
         <Header />
         <HeroSection />
         <SearchSection />
+        <ChewCommunity />
         <SeeItCookItDemo />
         <EcosystemSection />
         <RecipesSection />
@@ -65,7 +66,6 @@ export default function HomePage() {
         <CreatorSection />
         <RestaurantSection />
         <AcademySection />
-        <ChewCommunity />
         <Footer />
       </main>
     </>);
