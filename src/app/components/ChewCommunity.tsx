@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import AppImage from '@/components/ui/AppImage';
+import Image from 'next/image';
 import Icon from '@/components/ui/AppIcon';
 import {
   BENEFITS, COUNTRIES, INTERESTS, NAME_MAX, SMS_COUNTRIES,
@@ -341,24 +341,35 @@ export default function ChewCommunity({ variant = 'section' }: Props) {
   );
 
   // ------------------------------------------------------------- left side
+  //
+  // The copy used to sit ON the photo, which forced two compromises: a near-black
+  // gradient over the whole image so white text would read, and a column stretched
+  // to the form's height, cropping a 1024x1024 source into a 1:2 strip. Both are
+  // gone. The photo keeps its own shape and the words sit under it, so the picture
+  // is actually visible and the column fills its height without a void beneath.
   const pitch = (
-    <div className="relative overflow-hidden rounded-2xl">
-      <AppImage
-        src="https://img.rocket.new/generatedImages/rocket_gen_img_173238325-1767931448948.png"
-        alt="Friends and family around a long table covered with shared dishes, laughing in warm evening light"
-        fill
-        className="object-cover"
-        sizes="(max-width: 1024px) 100vw, 50vw" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#101510] via-[#101510]/85 to-[#101510]/55" />
+    <div className="flex flex-col">
+      <div className="relative aspect-[5/4] overflow-hidden rounded-2xl lg:aspect-[7/8]">
+        <Image
+          src="https://img.rocket.new/generatedImages/rocket_gen_img_173238325-1767931448948.png"
+          alt="Friends and family around a long table covered with shared dishes, laughing in warm evening light"
+          fill
+          quality={85}
+          className="object-cover object-center"
+          sizes="(max-width: 1024px) 100vw, 42vw" />
+        {/* Just enough to keep the rounded corner from glaring against the section. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#101510]/55 via-transparent to-transparent" />
+      </div>
 
-      <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-7 sm:p-9">
-        <h2 id="chew-community-title" className="text-4xl font-extrabold uppercase leading-[1.05] text-white sm:text-5xl">
+      <div className="mt-7">
+        <h2 id="chew-community-title"
+          className="text-4xl font-extrabold uppercase leading-[1.05] text-white sm:text-[2.75rem]">
           Come hungry.<br />Leave inspired.
         </h2>
-        <p className="mt-5 text-lg font-bold text-white/95">
-          Good food. Great people.<br />Incredible possibilities.
+        <p className="mt-4 text-lg font-bold text-white/95">
+          Good food. Great people. Incredible possibilities.
         </p>
-        <ul className="mt-5 space-y-2">
+        <ul className="mt-5 space-y-2.5">
           {BENEFITS.map((b) =>
             <li key={b} className="flex items-center gap-2.5 text-[15px] text-white/85">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
@@ -371,7 +382,7 @@ export default function ChewCommunity({ variant = 'section' }: Props) {
   );
 
   const body = (
-    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8 lg:items-stretch">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10 lg:items-start">
       {pitch}
       {card}
     </div>
