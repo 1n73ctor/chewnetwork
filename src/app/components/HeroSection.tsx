@@ -133,10 +133,16 @@ export default function HeroSection() {
               <Icon name="CameraIcon" size={20} />
               Try See It. Cook It.
             </Link>
-            <Link href="/chef-pepe" onClick={() => Analytics.heroMeetChefPepe()} className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/30 text-white px-8 py-4 rounded-full font-semibold text-base transition-all duration-300 hover:bg-white/25">
-              <span>👨‍🍳</span>
-              Meet Chef Pepe
-            </Link>
+            {/* Blueprint: this slot carries "Join the Chew Community", not
+                Chef Pepe, who stays reachable from the nav and the footer.
+                An in-page anchor, so it scrolls rather than navigates. */}
+            <a
+              href="#chew-community"
+              onClick={() => Analytics.heroJoinChewCommunity()}
+              className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/30 text-white px-8 py-4 rounded-full font-semibold text-base transition-all duration-300 hover:bg-white/25">
+              <span>🍽️</span>
+              Join the Chew Community
+            </a>
           </div>
 
           {/* Stats row */}

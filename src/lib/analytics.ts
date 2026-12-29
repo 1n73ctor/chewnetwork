@@ -25,6 +25,7 @@ export const Analytics = {
   // Hero CTAs
   heroTrySeeItCookIt: () => trackEvent('cta_click', { cta_name: 'Try See It. Cook It.', location: 'hero' }),
   heroMeetChefPepe: () => trackEvent('cta_click', { cta_name: 'Meet Chef Pepe', location: 'hero' }),
+  heroJoinChewCommunity: () => trackEvent('cta_click', { cta_name: 'Join the Chew Community', location: 'hero' }),
 
   // Join / Auth
   joinChewClick: (location: string) => trackEvent('cta_click', { cta_name: 'Join Chew', location }),

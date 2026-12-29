@@ -16,6 +16,7 @@ type FooterGroup = 'explore' | 'products' | 'forBusiness' | 'company' | 'support
 
 const footerLinks: Record<FooterGroup, FooterLink[]> = {
   explore: [
+    { label: 'Join the Chew Community', href: '/chew-community' },
     { label: 'Recipes', href: '/recipes' },
     { label: 'Community', href: '/community' },
     { label: 'Restaurants', href: '/restaurants' },
@@ -49,6 +50,7 @@ const footerLinks: Record<FooterGroup, FooterLink[]> = {
   legal: [
     { label: 'Privacy Policy', href: '/privacy' },
     { label: 'Terms of Use', href: '/terms' },
+    { label: 'SMS Terms', href: '/sms-terms' },
     { label: 'Cookie Settings', href: '/cookies' },
     { label: 'AI Disclosure', href: '/ai-disclosure' },
     { label: 'Sample Agreement', href: '/documents/Chew_Network_Participation_and_Service_Selection_Agreement_FINAL.pdf', file: true },
