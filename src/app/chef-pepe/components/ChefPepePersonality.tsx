@@ -38,8 +38,8 @@ export default function ChefPepePersonality() {
           <div className="scroll-reveal relative">
             <div className="relative rounded-[3rem] rounded-tr-[6rem] overflow-hidden aspect-[4/5] shadow-2xl">
               <AppImage
-                src="https://img.rocket.new/generatedImages/rocket_gen_img_1333f5e2a-1772054042855.png"
-                alt="Warm close-up of a professional chef tasting from a wooden spoon in a well-lit kitchen, genuine smile, relaxed and approachable atmosphere"
+                src="/assets/images/chef-pepe-portrait.jpg"
+                alt="Chef Pepe standing in a white chef's jacket, black denim apron and orange neckerchief"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw" />
