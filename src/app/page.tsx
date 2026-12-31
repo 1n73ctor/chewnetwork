@@ -34,7 +34,13 @@ const organizationSchema = {
   url: 'https://chewnetwor2552.builtwithrocket.new',
   logo: "https://img.rocket.new/generatedImages/rocket_gen_img_10f1b1f87-1765637875998.png",
   description: 'ChewNetwork is the future home of food — recipes, AI cooking companion, creator tools, and restaurant discovery.',
-  sameAs: []
+  // The brand's real accounts. Google uses sameAs to tie the site to its
+  // social profiles; an empty array told it there were none.
+  sameAs: [
+    'https://www.facebook.com/people/See-it-Cook-it/61598179321119/',
+    'https://www.instagram.com/chefpepeai/',
+    'https://www.youtube.com/@ChewNetworkTV',
+  ]
 };
 
 const websiteSchema = {

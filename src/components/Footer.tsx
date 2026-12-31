@@ -181,10 +181,13 @@ export default function Footer() {
           <p className="text-white/40 text-sm">© 2026 Chew Network. All rights reserved.</p>
           <div className="flex items-center gap-4">
             {[
-              { label: 'Instagram', href: 'https://www.instagram.com/chewnetwork' },
-              { label: 'TikTok', href: 'https://www.tiktok.com/@chewnetwork' },
-              { label: 'YouTube', href: 'https://www.youtube.com/@chewnetwork' },
-              { label: 'Pinterest', href: 'https://www.pinterest.com/chewnetwork' },
+              /* The real accounts. The previous list was guessed from the brand
+                 name and was wrong: youtube.com/@chewnetwork is "KapBeChewing",
+                 an unrelated channel we were sending people to. TikTok and
+                 Pinterest are dropped until a confirmed URL exists for them. */
+              { label: 'Facebook', href: 'https://www.facebook.com/people/See-it-Cook-it/61598179321119/' },
+              { label: 'Instagram', href: 'https://www.instagram.com/chefpepeai/' },
+              { label: 'YouTube', href: 'https://www.youtube.com/@ChewNetworkTV' },
             ]?.map((social) => (
               <Link
                 key={social?.label}

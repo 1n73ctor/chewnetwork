@@ -240,8 +240,8 @@ export default function ChefPepeHero() {
               className="relative w-72 h-72 rounded-full border-4 overflow-hidden shadow-2xl"
               style={{ borderColor: 'rgba(191,89,37,0.3)', background: 'linear-gradient(135deg, rgba(191,89,37,0.15) 0%, rgba(31,122,90,0.1) 100%)' }}>
               <AppImage
-                src="https://images.unsplash.com/photo-1707501766995-b7f6dc263ba1"
-                alt="Friendly professional chef smiling warmly in a clean white chef's coat, arms crossed, inviting expression"
+                src="/assets/images/chef-pepe-avatar.jpg"
+                alt="Chef Pepe, smiling, in a white chef's jacket and orange neckerchief"
                 fill
                 priority
                 className="object-cover object-top"
