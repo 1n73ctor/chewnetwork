@@ -22,22 +22,6 @@ export function trackEvent(eventName: string, params?: EventParams) {
 // ─── CTA Events ───────────────────────────────────────────────────────────────
 
 export const Analytics = {
-
-  // ---- Meet Chef Pepe capture page -------------------------------------
-  //
-  // The blueprint's funnel, and its one hard rule: "Do not send raw personal
-  // information to advertising platforms." Nothing below takes a name, an
-  // address or a number. business_type is a bucket of seven, not an identifier.
-  pageView: (page: string) => trackEvent('page_view', { page_name: page }),
-  videoStart: () => trackEvent('video_start', { video_name: 'chef_pepe_hero' }),
-  videoComplete: () => trackEvent('video_complete', { video_name: 'chef_pepe_hero' }),
-  demoFormStart: () => trackEvent('demo_form_start', { form_name: 'chef_pepe_capture' }),
-  // Fired only after the server confirms and deduplicates the write.
-  demoRequestSuccess: (businessType: string) =>
-    trackEvent('demo_request_success', { form_name: 'chef_pepe_capture', business_type: businessType }),
-  bookingComplete: () => trackEvent('booking_complete', { form_name: 'chef_pepe_capture' }),
-  selfServiceClick: (location: string) =>
-    trackEvent('self_service_click', { destination: 'seeitcookit.com', location }),
   // Hero CTAs
   heroTrySeeItCookIt: () => trackEvent('cta_click', { cta_name: 'Try See It. Cook It.', location: 'hero' }),
   heroMeetChefPepe: () => trackEvent('cta_click', { cta_name: 'Meet Chef Pepe', location: 'hero' }),
