@@ -1,73 +1,36 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import HeroSection from '@/app/components/HeroSection';
-import SearchSection from '@/app/components/SearchSection';
-import SeeItCookItDemo from '@/app/components/SeeItCookItDemo';
-import EcosystemSection from '@/app/components/EcosystemSection';
-import RecipesSection from '@/app/components/RecipesSection';
-import ChallengeSection from '@/app/components/ChallengeSection';
-import CreatorSection from '@/app/components/CreatorSection';
-import RestaurantSection from '@/app/components/RestaurantSection';
-import AcademySection from '@/app/components/AcademySection';
-import ChewCommunity from '@/app/components/ChewCommunity';
+import MeetChefPepe from '@/app/components/MeetChefPepe';
 
+/**
+ * The advertising and lead capture page, per the "Meet Chef Pepe" blueprint.
+ *
+ * The previous homepage — hero, search, the ecosystem sections and the Chew
+ * Community form — is NOT deleted. It still serves, in full, at /home, and
+ * is also kept on the branch backup/homepage-before-chef-pepe. Swapping back
+ * is a one-line change here.
+ *
+ * Worth knowing: the blueprint's own launch priorities say to "keep
+ * ChewNetwork.com as the corporate/community site" while describing this as
+ * "TheChewNetwork.com — one-screen advertising and lead capture page". If
+ * those are meant to be two different domains, this page belongs on the
+ * other one and /home belongs here.
+ */
 export const metadata: Metadata = {
-  title: 'ChewNetwork — The Future Home of Food',
-  description: 'Discover what to cook, learn with Chef Pepe, share recipes, find restaurants, and build a food brand — all inside one connected network.',
+  alternates: { canonical: '/' },
+  title: 'Meet Chef Pepe — Your AI Food Content Employee | Chew Network',
+  description:
+    'Automate your content. Unlock new ways to make money. Meet Chef Pepe, your AI food content employee — request a demonstration.',
   openGraph: {
-    title: 'ChewNetwork — The Future Home of Food',
-    description: 'See It. Cook It. Chef Pepe is your AI cooking companion.',
-    url: 'https://chewnetwor2552.builtwithrocket.new',
-    siteName: 'ChewNetwork',
-    images: [{ url: "https://img.rocket.new/generatedImages/rocket_gen_img_144f6c0a5-1770870738147.png", width: 1200, height: 630, alt: 'ChewNetwork' }],
-    type: 'website'
+    title: 'Would you like to be my boss?',
+    description:
+      'Automate your content. Unlock new ways to make money. Meet Chef Pepe, your AI food content employee.',
+    type: 'website',
+    images: [{ url: '/assets/images/chef-pepe-poster.jpg', width: 768, height: 512,
+               alt: 'Chef Pepe in a professional restaurant kitchen' }],
   },
-  twitter: { card: 'summary_large_image', title: 'ChewNetwork', description: 'The future home of food.' }
-};
-
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'ChewNetwork',
-  url: 'https://chewnetwor2552.builtwithrocket.new',
-  logo: "https://img.rocket.new/generatedImages/rocket_gen_img_10f1b1f87-1765637875998.png",
-  description: 'ChewNetwork is the future home of food — recipes, AI cooking companion, creator tools, and restaurant discovery.',
-  sameAs: []
-};
-
-const websiteSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'ChewNetwork',
-  url: 'https://chewnetwor2552.builtwithrocket.new',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: 'https://chewnetwor2552.builtwithrocket.new/recipes?q={search_term_string}',
-    'query-input': 'required name=search_term_string'
-  }
 };
 
 export default function HomePage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
-      <main className="bg-background overflow-x-hidden">
-        <Header />
-        <HeroSection />
-        <SearchSection />
-        <ChewCommunity />
-        <SeeItCookItDemo />
-        <EcosystemSection />
-        <RecipesSection />
-        <ChallengeSection />
-        <CreatorSection />
-        <RestaurantSection />
-        <AcademySection />
-        <Footer />
-      </main>
-    </>);
-
+  return <MeetChefPepe />;
 }
