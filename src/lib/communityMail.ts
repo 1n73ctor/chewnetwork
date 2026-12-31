@@ -68,13 +68,28 @@ Chew Network`;
   });
 }
 
+/**
+ * Always told, with no configuration needed. This is a company role address,
+ * so it is safe in a public repository in a way a personal address is not -
+ * and it means a signup is never silently unannounced because an environment
+ * variable has not been set yet.
+ */
+const ALWAYS_NOTIFY = ['info@chewnetwork.com'];
+
 /** Internal heads-up. Never blocks a signup. */
 export async function notifyTeam(rows: [string, string][], subject: string, replyTo?: string): Promise<void> {
-  const to = (process.env.COMMUNITY_NOTIFY_EMAILS ?? '')
+  const fromEnv = (process.env.COMMUNITY_NOTIFY_EMAILS ?? '')
     .split(',').map((s) => s.trim())
     .filter((s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s));
 
-  if (!to.length) { console.warn('[community] COMMUNITY_NOTIFY_EMAILS unset; nobody was told.'); return; }
+  // The environment variable ADDS to the default rather than replacing it, so
+  // a typo in Netlify cannot quietly cut off every notification.
+  const to = [...new Set([...ALWAYS_NOTIFY, ...fromEnv].map((a) => a.toLowerCase()))];
+
+  if (!fromEnv.length) {
+    console.warn('[community] COMMUNITY_NOTIFY_EMAILS is unset; only ' +
+                 ALWAYS_NOTIFY.join(', ') + ' was told.');
+  }
   const t = transport();
   if (!t) { console.warn('[community] SMTP not configured; team not told.'); return; }
 
